@@ -18,6 +18,8 @@ key was discarded and this repository uses its own publisher key
 Content flags are `nsfw: true`, `suggestive: true`, `violence: true` (the site
 mixes 18+ titles with regular manhwa). All operations are GET-only.
 
+- **Platform support:** **Web (official gateway) + Desktop.** Desktop runs directly from the user's own IP (no account required). On the invite-only web app, `manhwaus` is eligible for the shared Cloudflare Worker gateway (verified 200 for search and image CDN in the 2026-12-20 live egress spike).
+
 ### manhwaus mapping notes and known limits
 
 - **Search** uses `GET /search/?s={query}` (no pagination on the site).
