@@ -1,0 +1,321 @@
+{
+  "descriptor": {
+    "formatVersion": 2,
+    "descriptorType": "recipe",
+    "registryId": "yiimadara-registry",
+    "publisherId": "yiimadara-publisher",
+    "providerId": "manhwaus",
+    "version": "1.0.0",
+    "revision": 1,
+    "keyId": "yiimadara-key-1",
+    "digest": "e1324b1408e745cbafbd61e646ca3bb50bca95381cc03af809dd211e79852e35",
+    "artifactLocator": "https://brainervirus.github.io/mv-recipes-yiimadara/recipes/manhwaus.recipe.json",
+    "declaredDomains": [
+      "manhwaus.net",
+      "*.manhwaus.net"
+    ],
+    "permissions": [
+      "network.http",
+      "storage.local"
+    ],
+    "operations": [
+      "search",
+      "browseLatest",
+      "browsePopular",
+      "detail",
+      "chapters",
+      "pages"
+    ],
+    "languages": [
+      "en"
+    ],
+    "contentFlags": {
+      "nsfw": true,
+      "suggestive": true,
+      "violence": true
+    },
+    "signature": "RTJ71qZoi8SF0_Eyy2v3IG1zK0otjVpYsNJVrnmPfYBtifpdpPPwxQDk9Sab3l_XP2GOOkNs3KDEOV8WZHjoAw"
+  },
+  "recipe": {
+    "schemaVersion": 2,
+    "id": "manhwaus",
+    "name": "Manhwaus (recipe)",
+    "version": "1.0.0",
+    "source": "https://manhwaus.net",
+    "domains": [
+      "manhwaus.net",
+      "*.manhwaus.net"
+    ],
+    "contentFlags": {
+      "nsfw": true,
+      "suggestive": true,
+      "violence": true
+    },
+    "capabilities": [
+      "search",
+      "browseLatest",
+      "browsePopular",
+      "detail",
+      "chapters",
+      "pages"
+    ],
+    "languages": [
+      "en"
+    ],
+    "operations": {
+      "search": {
+        "response": "html",
+        "request": {
+          "method": "GET",
+          "url": "https://manhwaus.net/search/?s={query}",
+          "params": {
+            "query": {
+              "type": "string",
+              "required": false,
+              "default": "",
+              "maxLength": 100
+            }
+          }
+        },
+        "language": {
+          "mode": "none"
+        },
+        "items": ".page-item-detail",
+        "map": {
+          "mangaId": {
+            "selector": ".item-title a",
+            "attr": "href",
+            "transform": {
+              "name": "path-segment",
+              "index": 1
+            }
+          },
+          "title": {
+            "selector": ".item-title a",
+            "transform": "trim"
+          },
+          "coverUrl": {
+            "selector": ".item-thumb img",
+            "attr": "src",
+            "transform": "absolute-url"
+          }
+        }
+      },
+      "detail": {
+        "response": "html",
+        "request": {
+          "method": "GET",
+          "url": "https://manhwaus.net/webtoon/{mangaId}/",
+          "params": {
+            "mangaId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        },
+        "language": {
+          "mode": "none"
+        },
+        "items": "html",
+        "map": {
+          "mangaId": {
+            "selector": "link[rel=\"canonical\"]",
+            "attr": "href",
+            "transform": {
+              "name": "path-segment",
+              "index": 1
+            }
+          },
+          "title": {
+            "selector": ".post-title h1",
+            "transform": "trim"
+          },
+          "description": {
+            "selector": ".entry-content",
+            "transform": "strip-html"
+          },
+          "coverUrl": {
+            "selector": ".summary_image img",
+            "attr": "src",
+            "transform": "absolute-url"
+          }
+        }
+      },
+      "chapters": {
+        "response": "html",
+        "request": {
+          "method": "GET",
+          "url": "https://manhwaus.net/webtoon/{mangaId}/",
+          "params": {
+            "mangaId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        },
+        "language": {
+          "mode": "none"
+        },
+        "items": ".row-content-chapter li",
+        "map": {
+          "chapterId": {
+            "selector": "a.chapter-name",
+            "attr": "href",
+            "transform": {
+              "name": "path-segment",
+              "index": 2
+            }
+          },
+          "title": {
+            "selector": "a.chapter-name",
+            "transform": "trim"
+          },
+          "index": {
+            "selector": "a.chapter-name",
+            "transform": {
+              "name": "split",
+              "separator": " ",
+              "index": 1
+            }
+          },
+          "publishedAt": {
+            "selector": "span.chapter-time",
+            "transform": "date-iso"
+          }
+        }
+      },
+      "pages": {
+        "response": "html",
+        "request": {
+          "method": "GET",
+          "url": "https://manhwaus.net/webtoon/{mangaId}/{chapterId}/",
+          "params": {
+            "mangaId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "chapterId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        },
+        "language": {
+          "mode": "none"
+        },
+        "items": ".read-content img",
+        "map": {
+          "imageUrl": {
+            "attr": "data-src",
+            "transform": "absolute-url"
+          }
+        }
+      },
+      "browseLatest": {
+        "response": "html",
+        "request": {
+          "method": "GET",
+          "url": "https://manhwaus.net/webtoons/page/{page}/?orderby=latest",
+          "params": {
+            "page": {
+              "type": "integer",
+              "default": 1,
+              "min": 1,
+              "max": 10000
+            }
+          }
+        },
+        "pagination": {
+          "mode": "page",
+          "pageParam": "page"
+        },
+        "language": {
+          "mode": "none"
+        },
+        "items": ".page-item-detail",
+        "map": {
+          "mangaId": {
+            "selector": ".item-title a",
+            "attr": "href",
+            "transform": {
+              "name": "path-segment",
+              "index": 1
+            }
+          },
+          "title": {
+            "selector": ".item-title a",
+            "transform": "trim"
+          },
+          "coverUrl": {
+            "selector": ".item-thumb img",
+            "attr": "src",
+            "transform": "absolute-url"
+          }
+        }
+      },
+      "browsePopular": {
+        "response": "html",
+        "request": {
+          "method": "GET",
+          "url": "https://manhwaus.net/webtoons/page/{page}/?orderby=trending",
+          "params": {
+            "page": {
+              "type": "integer",
+              "default": 1,
+              "min": 1,
+              "max": 10000
+            }
+          }
+        },
+        "pagination": {
+          "mode": "page",
+          "pageParam": "page"
+        },
+        "language": {
+          "mode": "none"
+        },
+        "items": ".page-item-detail",
+        "map": {
+          "mangaId": {
+            "selector": ".item-title a",
+            "attr": "href",
+            "transform": {
+              "name": "path-segment",
+              "index": 1
+            }
+          },
+          "title": {
+            "selector": ".item-title a",
+            "transform": "trim"
+          },
+          "coverUrl": {
+            "selector": ".item-thumb img",
+            "attr": "src",
+            "transform": "absolute-url"
+          }
+        }
+      }
+    },
+    "sections": {
+      "latest": {
+        "operation": "browseLatest"
+      },
+      "popular": {
+        "operation": "browsePopular"
+      }
+    }
+  },
+  "publisherKeys": [
+    {
+      "algorithm": "Ed25519",
+      "publisherId": "yiimadara-publisher",
+      "keyId": "yiimadara-key-1",
+      "publicKey": "Vy7WjYmIdx6DIm-RJn7bCdIeVTCtosmKo8_ASDUYevY",
+      "status": "active"
+    }
+  ]
+}
